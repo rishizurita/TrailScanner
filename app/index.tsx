@@ -1,29 +1,22 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from "expo-router";
+import React, { useEffect } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-
-export default function App() {
+export default function Index() {
   const router = useRouter();
-  
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.replace("/login"); // redirect to login after loading
+    }, 2000); // 2 seconds delay
+
+    return () => clearTimeout(timer);
+  }, [router]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>TrailScanner</Text>
-      <Text style={styles.prompt}>What are you?</Text>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => router.push('/login?role=Student')}
-        >
-          <Text style={styles.buttonText}>Student</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => router.push('/login?role=Admin')}
-        >
-          <Text style={styles.buttonText}>Admin</Text>
-        </TouchableOpacity>
-      </View>
+      <ActivityIndicator size="large" color="#292929" style={{ marginTop: 20 }} />
     </View>
   );
 }
@@ -31,32 +24,13 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
   },
   title: {
     fontSize: 36,
-    fontFamily: 'serif',
-    marginBottom: 20,
+    fontWeight: "bold",
+    fontFamily: "serif",
   },
-  prompt: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 30,
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    gap: 20,
-  },
-  button: {
-    backgroundColor: '#292929ff',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-  }
 });

@@ -1,114 +1,144 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function LoginScreen() {
-  const { role } = useLocalSearchParams();
-  const router = useRouter(); // Enables navigation
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const timerRef = useRef<number | null>(null); // ✅ fixed type
+
+  const handleSignIn = () => {
+    if (loading) return;
+    setLoading(true);
+
+    // Simulate sign-in
+    timerRef.current = setTimeout(() => {
+      setLoading(false);
+      router.replace("/dashboard"); // ✅ ensure this matches your folder structure
+    }, 1500);
+  };
+
+  // Cleanup timer to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   return (
-    <View style={styles.container}>
-      {/* Back button at the top-left */}
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <Text style={styles.backText}>← Back</Text>
-      </TouchableOpacity>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.container}>
+        <Text style={styles.title}>TrailScanner</Text>
+        <Text style={styles.subTitle}>Sign in</Text>
 
-      <Text style={styles.title}>TrailScanner</Text>
-      <Text style={styles.roleText}>Sign in as {role}</Text>
+        {loading ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color="#292929ff" />
+            <Text style={styles.loadingText}>Signing in...</Text>
+          </View>
+        ) : (
+          <>
+            <TextInput
+              style={styles.input}
+              placeholder="ID number"
+              placeholderTextColor="#888"
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              placeholderTextColor="#888"
+              secureTextEntry
+            />
 
-      <TextInput
-        style={styles.input}
-        placeholder="ID number"
-        placeholderTextColor="#888"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor="#888"
-        secureTextEntry
-      />
+            <TouchableOpacity style={styles.button} onPress={handleSignIn}>
+              <Text style={styles.buttonText}>Sign In</Text>
+            </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>Sign In</Text>
-      </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => router.push("/create-account")}
+            >
+              <Text style={styles.buttonText}>Create Account</Text>
+            </TouchableOpacity>
 
-      <TouchableOpacity
-        style={{ paddingVertical: 8 }}
-        onPress={() => router.push("/forgot-password")}
-      >
-        <Text style={styles.link}>Forgot password?</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => router.push('/create-account')}
-      >
-        <Text style={styles.buttonText}>Create Account</Text>
-      </TouchableOpacity>
-      
-    </View>
+            <TouchableOpacity
+              style={{ paddingVertical: 8 }}
+              onPress={() => router.push("/forgot-password")}
+            >
+              <Text style={styles.link}>Forgot password?</Text>
+            </TouchableOpacity>
+          </>
+        )}
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 20,
-  },
-  backButton: {
-    position: 'absolute',
-    top: 40,
-    left: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: '#292929ff', // iOS blue background
-    borderRadius: 6,
-  },
-  backText: {
-    fontSize: 16,
-    color: '#fff', // white text
-    fontWeight: '600',
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 10,
-    fontFamily: 'serif',
+    fontFamily: "serif",
+    textAlign: "center",
   },
-  roleText: {
+  subTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 20,
+    textAlign: "center",
   },
   input: {
-    width: '100%',
+    width: "100%",
     height: 40,
-    borderColor: '#000',
+    borderColor: "#000",
     borderWidth: 1,
     borderRadius: 4,
     marginBottom: 10,
     paddingHorizontal: 10,
   },
   button: {
-    width: '100%',
+    width: "100%",
     height: 40,
-    backgroundColor: '#292929ff',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#292929ff",
+    justifyContent: "center",
+    alignItems: "center",
     borderRadius: 4,
     marginVertical: 10,
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
   },
   link: {
-    color: '#000',
+    color: "#000",
     fontSize: 16,
     marginVertical: 10,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
+  },
+  loadingBox: {
+    alignItems: "center",
+    marginTop: 20,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#292929",
   },
 });
