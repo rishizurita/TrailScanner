@@ -1,17 +1,50 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BarCodeScanner } from "expo-barcode-scanner";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useEvents } from "../../context/EventContext"; // adjust path if needed
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+interface Event {
+  name: string;
+  date: string;
+  place: string;
+  members: string[];
+}
 
 export default function EventDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
-  const { createdEvents, addMember } = useEvents();
-  const event = createdEvents.find((ev) => ev.id === Number(id));
+  const [event, setEvent] = useState<Event | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [scanning, setScanning] = useState(false);
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (!token) {
+          router.replace("/login");
+          return;
+        }
+        const response = await fetch(`http://localhost:3000/events/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (data.error) {
+          Alert.alert("Error", data.error);
+        } else {
+          setEvent(data);
+        }
+      } catch (err) {
+        Alert.alert("Error", "Could not fetch event");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvent();
+  }, [id]);
 
   // Request camera permission only when button is pressed
   const requestCamera = async () => {
@@ -24,13 +57,40 @@ export default function EventDetail() {
     }
   };
 
-  const handleScan = ({ data }: { data: string }) => {
+  const handleScan = async ({ data }: { data: string }) => {
     if (data.startsWith("user:")) {
       const userName = data.replace("user:", "");
-      addMember(Number(id), userName);
-      setScanning(false); // close scanner after successful scan
+      // Add member to event
+      try {
+        const token = await AsyncStorage.getItem("token");
+        const response = await fetch(`http://localhost:3000/events/${id}/add-member`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ member: userName }),
+        });
+        const result = await response.json();
+        if (result.error) {
+          Alert.alert("Error", result.error);
+        } else {
+          setEvent(result.event);
+        }
+      } catch (err) {
+        Alert.alert("Error", "Could not add member");
+      }
+      setScanning(false);
     }
   };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   if (!event) return <Text>Event not found.</Text>;
 

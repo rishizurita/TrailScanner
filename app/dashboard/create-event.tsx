@@ -1,27 +1,49 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { useEvents } from "../context/EventContext";
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function CreateEvent() {
   const router = useRouter();
-  const { addEvent } = useEvents();
 
   const [eventName, setEventName] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [eventPlace, setEventPlace] = useState("");
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!eventName || !eventDate || !eventPlace) {
-      setError("⚠️ Please fill in all fields before saving.");
+      Alert.alert("Error", "Please fill in all fields.");
       return;
     }
 
-    setError("");
-    // ✅ only pass name, date, place
-    addEvent({ name: eventName, date: eventDate, place: eventPlace });
-    router.push("/dashboard/event-history");
+    try {
+      setLoading(true);
+      const token = await AsyncStorage.getItem("token");
+      if (!token) {
+        router.replace("/login");
+        return;
+      }
+      const response = await fetch("http://localhost:3000/events/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: eventName, date: eventDate, place: eventPlace }),
+      });
+      const data = await response.json();
+      if (data.error) {
+        Alert.alert("Error", data.error);
+      } else {
+        Alert.alert("Success", "Event created successfully!");
+        router.push("/dashboard/event-history");
+      }
+    } catch (err) {
+      Alert.alert("Error", "Could not create event");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -49,10 +71,8 @@ export default function CreateEvent() {
           onChangeText={setEventPlace}
         />
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <TouchableOpacity style={styles.button} onPress={handleCreate}>
-          <Text style={styles.buttonText}>Save Event</Text>
+        <TouchableOpacity style={styles.button} onPress={handleCreate} disabled={loading}>
+          <Text style={styles.buttonText}>{loading ? "Saving..." : "Save Event"}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>

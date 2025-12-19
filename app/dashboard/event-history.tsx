@@ -1,11 +1,53 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
-import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useEvents } from "../context/EventContext";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+interface Event {
+  _id: string;
+  name: string;
+  date: string;
+  place: string;
+}
 
 export default function EventHistory() {
   const router = useRouter();
-  const { createdEvents } = useEvents();
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (!token) {
+          router.replace("/login");
+          return;
+        }
+        const response = await fetch("http://localhost:3000/events/user", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (data.error) {
+          Alert.alert("Error", data.error);
+        } else {
+          setEvents(data);
+        }
+      } catch (err) {
+        Alert.alert("Error", "Could not fetch events");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -19,14 +61,14 @@ export default function EventHistory() {
 
         <ScrollView style={styles.scrollBox} contentContainerStyle={{ paddingBottom: 40 }}>
           <Text style={styles.sectionTitle}>Your Created Events</Text>
-          {createdEvents.length === 0 ? (
+          {events.length === 0 ? (
             <Text style={styles.emptyText}>No events created yet.</Text>
           ) : (
-            createdEvents.map((event) => (
+            events.map((event) => (
               <TouchableOpacity
-                key={event.id}
+                key={event._id}
                 style={styles.eventBox}
-                onPress={() => router.push(`/dashboard/event-detail/${event.id}`)} // ✅ fixed for dashboard folder
+                onPress={() => router.push(`/dashboard/event-detail/${event._id}`)}
               >
                 <Text style={styles.eventName}>{event.name}</Text>
                 <Text style={styles.eventDetails}>

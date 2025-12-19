@@ -1,31 +1,46 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 export default function LoginScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const timerRef = useRef<number | null>(null); // ✅ fixed type
+  const [idNumber, setIdNumber] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleSignIn = () => {
-    if (loading) return;
-    setLoading(true);
+  const handleSignIn = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idNumber, password }),
+      });
+      const data = await response.json();
 
-    // Simulate sign-in
-    timerRef.current = setTimeout(() => {
+      if (data.token) {
+        await AsyncStorage.setItem("token", data.token);
+        router.replace("/dashboard"); // ✅ redirect after login
+      } else {
+        alert(data.error || "Login failed");
+      }
+    } catch (err) {
+      alert("Could not connect to server");
+    } finally {
       setLoading(false);
-      router.replace("/dashboard"); // ✅ ensure this matches your folder structure
-    }, 1500);
+    }
   };
 
-  // Cleanup timer to avoid memory leaks
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -50,12 +65,16 @@ export default function LoginScreen() {
               style={styles.input}
               placeholder="ID number"
               placeholderTextColor="#888"
+              value={idNumber} // ✅ bound to state
+              onChangeText={(text) => setIdNumber(text)} // ✅ updates state
             />
             <TextInput
               style={styles.input}
               placeholder="Password"
               placeholderTextColor="#888"
               secureTextEntry
+              value={password} // ✅ bound to state
+              onChangeText={(text) => setPassword(text)} // ✅ updates state
             />
 
             <TouchableOpacity style={styles.button} onPress={handleSignIn}>
@@ -67,13 +86,6 @@ export default function LoginScreen() {
               onPress={() => router.push("/create-account")}
             >
               <Text style={styles.buttonText}>Create Account</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={{ paddingVertical: 8 }}
-              onPress={() => router.push("/forgot-password")}
-            >
-              <Text style={styles.link}>Forgot password?</Text>
             </TouchableOpacity>
           </>
         )}

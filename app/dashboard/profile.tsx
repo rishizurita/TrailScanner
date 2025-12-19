@@ -1,9 +1,54 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
-import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+interface User {
+  firstName: string;
+  lastName: string;
+  birthday: string;
+  idNumber: string;
+  contact: string;
+}
 
 export default function MyProfile() {
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (!token) {
+          router.replace("/login");
+          return;
+        }
+        const response = await fetch("http://localhost:3000/auth/profile", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (data.error) {
+          Alert.alert("Error", data.error);
+        } else {
+          setUser(data);
+        }
+      } catch (err) {
+        Alert.alert("Error", "Could not fetch profile");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -24,12 +69,14 @@ export default function MyProfile() {
         </TouchableOpacity>
 
         {/* Centered profile info */}
-        <Text style={styles.infoText}>Name: John Doe</Text>
-        <Text style={styles.infoText}>Birthdate: January 1, 2000</Text>
-        <Text style={styles.infoText}>Gender: Male</Text>
-        <Text style={styles.infoText}>ID Number: 2025-12345</Text>
-        <Text style={styles.infoText}>Course: BS Computer Science</Text>
-        <Text style={styles.infoText}>Year: 4th Year</Text>
+        {user && (
+          <>
+            <Text style={styles.infoText}>Name: {user.firstName} {user.lastName}</Text>
+            <Text style={styles.infoText}>Birthdate: {user.birthday}</Text>
+            <Text style={styles.infoText}>ID Number: {user.idNumber}</Text>
+            <Text style={styles.infoText}>Contact: {user.contact}</Text>
+          </>
+        )}
       </View>
     </>
   );
