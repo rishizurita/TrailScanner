@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface User {
@@ -24,7 +24,7 @@ export default function MyProfile() {
           router.replace("/login");
           return;
         }
-        const response = await fetch("http://localhost:3000/auth/profile", {
+        const response = await fetch("http://192.168.1.11:3000/auth/profile", {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await response.json();

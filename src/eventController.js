@@ -58,14 +58,17 @@ export const addMember = async (req, res) => {
 
     const decoded = jwt.verify(token, process.env.SECRET || "SUPER_SECRET_KEY");
     const { member } = req.body;
+
+    // ✅ Use $addToSet instead of $push
     const event = await Event.findOneAndUpdate(
       { _id: req.params.id, userId: decoded.id },
-      { $push: { members: member } },
+      { $addToSet: { members: member } }, // prevents duplicates
       { new: true }
     );
+
     if (!event) return res.status(404).json({ error: "Event not found" });
 
-    res.json({ event });
+    res.json({ message: "Member added successfully", event });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

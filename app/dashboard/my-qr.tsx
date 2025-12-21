@@ -1,13 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import QRCode from "react-native-qrcode-svg";
+import { useEffect, useState } from "react";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function UserQRCode() {
   const router = useRouter();
-  const [idNumber, setIdNumber] = useState<string | null>(null);
-  const [fullName, setFullName] = useState<string | null>(null);
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -21,15 +18,13 @@ export default function UserQRCode() {
           return;
         }
 
-        const response = await fetch("http://localhost:3000/auth/profile", {
+        const response = await fetch("http://192.168.1.11:3000/auth/profile", {
           headers: { Authorization: `Bearer ${token}` },
         });
 
         if (response.ok) {
           const user = await response.json();
-          setIdNumber(user.idNumber);
-          setFullName(`${user.firstName} ${user.lastName}`);
-          setUserData(user); // Store full user data
+          setUserData(user);
         } else if (response.status === 404) {
           alert("User not found");
           router.replace("/login");
@@ -47,6 +42,14 @@ export default function UserQRCode() {
     loadUserData();
   }, []);
 
+  // Build QR payload string
+  const qrPayload = userData
+    ? `Name: ${userData.firstName} ${userData.lastName}|ID: ${userData.idNumber}|Birthday: ${userData.birthday}|Contact: ${userData.contact}`
+    : "";
+
+  // QuickChart URL
+  const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(qrPayload)}&size=220&margin=2&ecLevel=H`;
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -62,12 +65,7 @@ export default function UserQRCode() {
           {loading ? (
             <Text>Loading QR...</Text>
           ) : userData ? (
-            <QRCode
-              value={`Name: ${userData.firstName} ${userData.lastName}|ID: ${userData.idNumber}|Birthday: ${userData.birthday}|Contact: ${userData.contact}`} // ✅ Compatible format for iPhone
-              size={220}
-              color="#292929"
-              backgroundColor="#fff"
-            />
+            <Image source={{ uri: qrUrl }} style={{ width: 220, height: 220 }} />
           ) : (
             <Text>Failed to load QR code</Text>
           )}
