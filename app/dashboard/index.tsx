@@ -60,6 +60,14 @@ export default function UserDashboard() {
               <Text style={styles.buttonText}>My QR Code</Text>
             </TouchableOpacity>
 
+            {/* ✅ New button for Scan QR Code */}
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => router.push("/dashboard/scan-qr")}
+            >
+              <Text style={styles.buttonText}>Scan QR Code</Text>
+            </TouchableOpacity>
+
             {/* Logout button */}
             <TouchableOpacity
               style={[styles.button, styles.logoutButton]}

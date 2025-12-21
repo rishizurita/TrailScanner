@@ -8,16 +8,40 @@ export default function UserQRCode() {
   const router = useRouter();
   const [idNumber, setIdNumber] = useState<string | null>(null);
   const [fullName, setFullName] = useState<string | null>(null);
+  const [userData, setUserData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadData = async () => {
-      const id = await AsyncStorage.getItem("idNumber");
-      const name = await AsyncStorage.getItem("fullName");
-      console.log("Loaded values:", id, name); // 👈 debug log
-      setIdNumber(id);
-      setFullName(name);
+    const loadUserData = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (!token) {
+          alert("No token found, please login again");
+          router.replace("/login");
+          return;
+        }
+
+        const response = await fetch("http://localhost:3000/auth/profile", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (response.ok) {
+          const user = await response.json();
+          setIdNumber(user.idNumber);
+          setFullName(`${user.firstName} ${user.lastName}`);
+          setUserData(user); // Store full user data
+        } else {
+          alert("Failed to load user data");
+          router.replace("/login");
+        }
+      } catch (error) {
+        alert("Error loading user data");
+        router.replace("/login");
+      } finally {
+        setLoading(false);
+      }
     };
-    loadData();
+    loadUserData();
   }, []);
 
   return (
@@ -32,15 +56,17 @@ export default function UserQRCode() {
         <Text style={styles.subTitle}>Scan this code to identify me</Text>
 
         <View style={styles.qrBox}>
-          {idNumber && fullName ? (
+          {loading ? (
+            <Text>Loading QR...</Text>
+          ) : userData ? (
             <QRCode
-              value={`${idNumber},${fullName}`} // ✅ cleaner format for iPhone scanner
+              value={`Name: ${userData.firstName} ${userData.lastName}\nID: ${userData.idNumber}\nBirthday: ${userData.birthday}\nContact: ${userData.contact}`} // ✅ Human-readable format
               size={220}
               color="#292929"
               backgroundColor="#fff"
             />
           ) : (
-            <Text>Loading QR...</Text>
+            <Text>Failed to load QR code</Text>
           )}
         </View>
       </View>

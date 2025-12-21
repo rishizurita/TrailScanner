@@ -2,12 +2,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 export default function LoginScreen() {
@@ -28,6 +28,8 @@ export default function LoginScreen() {
 
       if (data.token) {
         await AsyncStorage.setItem("token", data.token);
+        await AsyncStorage.setItem("idNumber", data.user.idNumber);
+        await AsyncStorage.setItem("fullName", `${data.user.firstName} ${data.user.lastName}`);
         router.replace("/dashboard"); // ✅ redirect after login
       } else {
         alert(data.error || "Login failed");
