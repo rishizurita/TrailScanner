@@ -1,13 +1,24 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
 export default function UserQRCode() {
   const router = useRouter();
+  const [idNumber, setIdNumber] = useState<string | null>(null);
+  const [fullName, setFullName] = useState<string | null>(null);
 
-  // Replace this with your actual user identifier (e.g. from auth system)
-  const userId = "user-12345";  
+  useEffect(() => {
+    const loadData = async () => {
+      const id = await AsyncStorage.getItem("idNumber");
+      const name = await AsyncStorage.getItem("fullName");
+      console.log("Loaded values:", id, name); // 👈 debug log
+      setIdNumber(id);
+      setFullName(name);
+    };
+    loadData();
+  }, []);
 
   return (
     <>
@@ -21,12 +32,16 @@ export default function UserQRCode() {
         <Text style={styles.subTitle}>Scan this code to identify me</Text>
 
         <View style={styles.qrBox}>
-          <QRCode
-            value={`user:${userId}`} // 👈 encodes the unique user ID
-            size={220}
-            color="#292929"
-            backgroundColor="#fff"
-          />
+          {idNumber && fullName ? (
+            <QRCode
+              value={`${idNumber},${fullName}`} // ✅ cleaner format for iPhone scanner
+              size={220}
+              color="#292929"
+              backgroundColor="#fff"
+            />
+          ) : (
+            <Text>Loading QR...</Text>
+          )}
         </View>
       </View>
     </>

@@ -1,15 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import {
-    Alert,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
-} from "react-native";
+import { Alert, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function CreateAccountScreen() {
   const router = useRouter();
@@ -49,9 +41,13 @@ export default function CreateAccountScreen() {
       const data = await response.json();
 
       if (data.token) {
+        // ✅ store token, idNumber, and fullName for later QR code use
         await AsyncStorage.setItem("token", data.token);
+        await AsyncStorage.setItem("idNumber", idNumber.trim());
+        await AsyncStorage.setItem("fullName", `${firstName} ${lastName}`);
+
         Alert.alert("Success", "Account created successfully!");
-        router.replace("/dashboard");
+        router.replace("/login"); // go to login instead of auto-login
       } else {
         Alert.alert("Error", data.error || "Signup failed");
       }

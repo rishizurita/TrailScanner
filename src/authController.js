@@ -16,7 +16,20 @@ export const signup = async (req, res) => {
     await user.save();
 
     const token = jwt.sign({ id: user._id }, SECRET, { expiresIn: "7d" });
-    res.json({ message: "User created successfully", token });
+
+    // ✅ Return both token and user details
+    res.json({
+      message: "User created successfully",
+      token,
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        birthday: user.birthday,
+        idNumber: user.idNumber,
+        contact: user.contact,
+      },
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -36,8 +49,20 @@ export const login = async (req, res) => {
     if (!isMatch) return res.status(400).json({ error: "Invalid credentials" });
 
     const token = jwt.sign({ id: user._id }, SECRET, { expiresIn: "1h" });
-    res.json({ token });
-  } catch (_err) {
+
+    // ✅ Return both token and user details
+    res.json({
+      token,
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        birthday: user.birthday,
+        idNumber: user.idNumber,
+        contact: user.contact,
+      },
+    });
+  } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
 };

@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { EventProvider } from "./context/EventContext"; // 👈 fixed path
+import { EventProvider } from "./context/EventContext"; // 👈 must be this
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
