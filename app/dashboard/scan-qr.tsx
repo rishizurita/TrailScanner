@@ -20,15 +20,15 @@ export default function ScanQR() {
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
     setScanned(true);
     try {
-      const lines = data.split('\n');
+      const parts = data.split('|');
       const user: any = {};
-      lines.forEach(line => {
-        const [key, value] = line.split(': ');
+      parts.forEach(part => {
+        const [key, value] = part.split(': ');
         if (key && value) {
           if (key === 'Name') {
-            const [first, last] = value.split(' ');
-            user.firstName = first;
-            user.lastName = last;
+            const nameParts = value.split(' ');
+            user.firstName = nameParts[0];
+            user.lastName = nameParts.slice(1).join(' ');
           } else {
             user[key.toLowerCase()] = value;
           }

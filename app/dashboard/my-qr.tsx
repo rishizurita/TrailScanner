@@ -30,6 +30,9 @@ export default function UserQRCode() {
           setIdNumber(user.idNumber);
           setFullName(`${user.firstName} ${user.lastName}`);
           setUserData(user); // Store full user data
+        } else if (response.status === 404) {
+          alert("User not found");
+          router.replace("/login");
         } else {
           alert("Failed to load user data");
           router.replace("/login");
@@ -60,7 +63,7 @@ export default function UserQRCode() {
             <Text>Loading QR...</Text>
           ) : userData ? (
             <QRCode
-              value={`Name: ${userData.firstName} ${userData.lastName}\nID: ${userData.idNumber}\nBirthday: ${userData.birthday}\nContact: ${userData.contact}`} // ✅ Human-readable format
+              value={`Name: ${userData.firstName} ${userData.lastName}|ID: ${userData.idNumber}|Birthday: ${userData.birthday}|Contact: ${userData.contact}`} // ✅ Compatible format for iPhone
               size={220}
               color="#292929"
               backgroundColor="#fff"
